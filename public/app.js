@@ -101,7 +101,7 @@ async function loadDashboard() {
 
 async function checkGoogleKey() {
   try {
-    const data = await api('/api/auth/consume-google-key');
+    const data = await api('/api/auth/consume-google-key', { method: 'POST' });
 
     if (data.apiKey) {
       showKey(data.apiKey);
