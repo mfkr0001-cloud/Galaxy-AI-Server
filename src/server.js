@@ -927,7 +927,7 @@ app.post(
       'gemini'
     ).toLowerCase();
 
-    if (!['gemini', 'openrouter'].includes(selected)) {
+    if (!['gemini', 'openrouter', 'groq'].includes(selected)) {
       return res.status(400).json({
         error: 'invalid_provider'
       });
@@ -938,30 +938,34 @@ app.post(
     let result;
     let failure;
 
-    const backup =
-      selected === 'gemini'
-        ? 'openrouter'
-        : 'gemini';
+    const configuredProviders = {
+      gemini: Boolean(process.env.GEMINI_API_KEY),
+      openrouter: Boolean(process.env.OPENROUTER_API_KEY),
+      groq: Boolean(process.env.GROQ_API_KEY)
+    };
+    const providerOrder = [selected, ...['gemini', 'openrouter', 'groq'].filter(name => name !== selected)];
+    const attempts = [];
 
     try {
-      try {
-        result = await askEngine(selected, messages);
-      } catch (primary) {
-        const backupKey =
-          backup === 'gemini'
-            ? process.env.GEMINI_API_KEY
-            : process.env.OPENROUTER_API_KEY;
-
-        if (
-          !retryable(primary) ||
-          !backupKey ||
-          process.env.AUTO_FALLBACK === 'false'
-        ) {
-          throw primary;
+      let lastError = null;
+      for (const engine of providerOrder) {
+        if (!configuredProviders[engine]) continue;
+        try {
+          result = await askEngine(engine, messages);
+          result.fallbackUsed = engine !== selected;
+          break;
+        } catch (providerFailure) {
+          lastError = providerFailure;
+          attempts.push({ engine, status: Number(providerFailure.status) || 0 });
+          console.error(`[Galaxy provider] ${engine} failed (${providerFailure.status || 'unknown'}): ${providerFailure.message}`);
+          if (process.env.AUTO_FALLBACK === 'false' || !retryable(providerFailure)) throw providerFailure;
         }
-
-        result = await askEngine(backup, messages);
-        result.fallbackUsed = true;
+      }
+      if (!result) {
+        if (lastError) throw lastError;
+        const missing = new Error('No AI provider API key is configured. Add GEMINI_API_KEY, OPENROUTER_API_KEY or GROQ_API_KEY.');
+        missing.status = 503;
+        throw missing;
       }
 
       if (!req.apiAuth.legacy) {
@@ -984,6 +988,7 @@ app.post(
         engine: result.engine,
         model: result.model,
         fallbackUsed: Boolean(result.fallbackUsed),
+        attempts: attempts.map(item => ({ provider: item.engine, status: item.status })),
         requestId
       });
     } catch (e) {
