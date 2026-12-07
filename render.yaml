@@ -9,8 +9,12 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "20"
-      - key: GALAXY_API_KEY
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
         sync: false
+      - key: SESSION_SECRET
+        generateValue: true
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
@@ -23,3 +27,7 @@ services:
         value: gemini
       - key: AUTO_FALLBACK
         value: "true"
+      - key: USER_DAILY_LIMIT
+        value: "100"
+      - key: USER_MINUTE_LIMIT
+        value: "20"

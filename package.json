@@ -1,19 +1,16 @@
 {
   "name": "galaxy-ai-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
-  "scripts": {
-    "start": "node src/server.js",
-    "check": "node --check src/server.js && node --check src/providers.js"
-  },
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node src/server.js", "check": "node --check src/server.js && node --check src/providers.js && node --check src/db.js && node --check public/app.js" },
   "dependencies": {
+    "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "helmet": "^8.0.0"
+    "helmet": "^8.0.0",
+    "pg": "^8.13.1"
   }
 }

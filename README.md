@@ -1,52 +1,41 @@
-# Galaxy AI API 0.1.0
+# Galaxy Keys / Galaxy AI API 0.2.0
 
-Standalone Node.js API gateway. The app sees one provider identity, `galaxy-ai`; the server routes internally to Gemini or OpenRouter.
+This update adds a public account portal to the existing Galaxy AI API.
 
-## Deploy to Render
+## Features
+- Email/password registration and login (no email verification in this version).
+- Individual API keys in the format `Galaxy_<digits>AI`.
+- API keys are generated with Node's cryptographic random source; only SHA-256 hashes are stored in PostgreSQL.
+- Passwords are hashed with bcrypt.
+- Session cookies are HttpOnly and SameSite=Strict.
+- Persistent request statistics and per-user daily/minute quotas.
+- Users can rotate their API key; the old key is revoked immediately.
+- Existing Gemini/OpenRouter provider keys remain server-side.
 
-1. Upload the contents of this ZIP to the root of your new `Galaxy-AI-Server` GitHub repository.
-2. In Render choose **New + → Web Service** and connect that repository. Render can use `render.yaml`.
-3. If configuring manually: Runtime **Node**, Build `npm install`, Start `npm start`, Health Check `/health`.
-4. Add these secrets in Render Environment:
-   - `GALAXY_API_KEY`: a long random secret used by the Galaxy app to authenticate with this API.
-   - `GEMINI_API_KEY`: your Google AI Studio key.
-   - `OPENROUTER_API_KEY`: optional backup provider key.
-5. Keep provider keys only in Render, never in frontend code or GitHub.
+## Render environment
+Required: `DATABASE_URL`, `SESSION_SECRET` (at least 32 random characters), and the provider key(s) you intend to use. Set `NODE_ENV=production`.
 
-## Endpoints
+Do not paste secrets into GitHub or chat. Keep `RESEND_API_KEY` unused for now; email verification is disabled until a sending domain is configured.
 
-- `GET /health` — public health check.
-- `POST /api/chat` — requires `Authorization: Bearer YOUR_GALAXY_API_KEY` or `X-API-Key`.
-- `GET /api/usage` — authenticated in-memory counters.
+Defaults: 100 requests per user per 24 hours and 20 per minute. Adjust `USER_DAILY_LIMIT` and `USER_MINUTE_LIMIT` in Render only after considering upstream provider quotas and costs.
 
-Example request:
+## Deploy
+1. Replace/add the files from this patch in the root of `Galaxy-AI-Server`.
+2. Ensure Render has `DATABASE_URL` and `SESSION_SECRET`. Render can generate `SESSION_SECRET` from the `render.yaml` entry if Blueprint sync is used; otherwise create a long random value in Render Environment.
+3. Deploy the service. On startup, the server creates the required PostgreSQL tables automatically.
+4. Open the service URL. The Galaxy Keys registration/login page is served from `/`.
 
-```json
-{
-  "provider": "gemini",
-  "message": "Привет, Galaxy!"
-}
-```
+## API
+- `POST /api/auth/register` `{ "email": "...", "password": "..." }`
+- `POST /api/auth/login` `{ "email": "...", "password": "..." }`
+- `POST /api/auth/logout`
+- `GET /api/account` (session cookie)
+- `POST /api/keys/rotate` (session cookie)
+- `GET /api/usage` (session cookie)
+- `POST /api/chat` with `Authorization: Bearer Galaxy_...AI` or `X-API-Key: Galaxy_...AI`
+- `GET /health`
 
-Or pass `messages` as an array of `{ "role": "system|user|assistant", "content": "..." }`.
+The full API key is shown only once after registration or rotation. If it is lost, rotate it.
 
-Successful response includes `reply`, `provider: "galaxy-ai"`, `engine`, `model`, and `fallbackUsed`.
-
-## Important first-version limits
-
-- `GALAXY_API_KEY` is one shared service key for the app, not individual customer keys yet.
-- Request counters and basic rate limits are in memory and reset on restart; persistent quotas need a database.
-- Automatic fallback is attempted on 429, 5xx, or network errors only if the other provider is configured. This does not create unlimited usage.
-- This is a standalone API starter. It has not yet been integrated or compatibility-tested with the existing Galaxy app's full chat/history/streaming/attachments contract. Do not replace the existing production backend until that integration is done.
-- Render free services have resource and availability limits.
-
-## Local check
-
-Requires Node.js 20+.
-
-```bash
-cp .env.example .env
-npm install
-npm run check
-npm start
-```
+## Important
+This is an initial public MVP. Since email verification is disabled, signup is protected by a basic per-IP rate limit but can still be abused through multiple IPs. Monitor Render and provider usage. The free Render plan and free provider tiers do not provide unlimited availability or inference.
