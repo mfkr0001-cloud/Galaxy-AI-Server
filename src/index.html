@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b1a">
+  <meta name="description" content="Galaxy Keys — управление аккаунтом и API-ключами Galaxy AI.">
+  <title>Galaxy Keys</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="background-glow"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-icon">G</span>
+      <span>Galaxy <span class="brand-light">Keys</span></span>
+    </a>
+
+    <div class="topbar-right">
+      <span class="status-dot"></span>
+      <span class="status-text">Galaxy AI</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section id="authView" class="auth-layout">
+      <div class="intro">
+        <div class="eyebrow">YOUR GALAXY ACCOUNT</div>
+        <h1>Твой доступ<br>к <span>Galaxy AI.</span></h1>
+        <p>
+          Создавай API-ключи, управляй доступом и следи
+          за использованием Galaxy Flash 1.2.
+        </p>
+
+        <div class="feature-list">
+          <div class="feature">
+            <span class="feature-icon">✦</span>
+            <div>
+              <strong>Galaxy Flash 1.2</strong>
+              <small>Единый AI-движок Galaxy</small>
+            </div>
+          </div>
+
+          <div class="feature">
+            <span class="feature-icon">⌘</span>
+            <div>
+              <strong>API Keys</strong>
+              <small>Управление личными ключами</small>
+            </div>
+          </div>
+
+          <div class="feature">
+            <span class="feature-icon">◈</span>
+            <div>
+              <strong>Usage</strong>
+              <small>Статистика запросов</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-heading">
+          <div class="auth-logo">G</div>
+          <h2 id="authTitle">Добро пожаловать</h2>
+          <p id="authSubtitle">Войди в свой аккаунт Galaxy.</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="loginTab" class="auth-tab active" type="button">
+            Вход
+          </button>
+          <button id="registerTab" class="auth-tab" type="button">
+            Регистрация
+          </button>
+        </div>
+
+        <form id="authForm">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="name@example.com"
+            autocomplete="email"
+            required
+          >
+
+          <label for="password">Пароль</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="Минимум 8 символов"
+            autocomplete="current-password"
+            minlength="8"
+            required
+          >
+
+          <button id="authSubmit" class="primary-button" type="submit">
+            Войти
+          </button>
+        </form>
+
+        <p id="authMessage" class="message" role="status"></p>
+
+        <div class="auth-footnote">
+          Один аккаунт — твои ключи и доступ к Galaxy AI.
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboardView" class="dashboard hidden">
+      <div class="dashboard-heading">
+        <div>
+          <div class="eyebrow">GALAXY CONTROL CENTER</div>
+          <h1>Панель управления</h1>
+          <p>Управляй своим доступом к Galaxy AI.</p>
+        </div>
+
+        <button id="logoutButton" class="secondary-button" type="button">
+          Выйти
+        </button>
+      </div>
+
+      <div class="welcome-card">
+        <div>
+          <span class="welcome-label">ТВОЙ АККАУНТ</span>
+          <h2 id="accountEmail">—</h2>
+          <p>Аккаунт Galaxy Keys активен.</p>
+        </div>
+        <div class="welcome-symbol">G</div>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">Всего запросов</span>
+          <strong id="totalUsage">0</strong>
+          <small>За всё время</small>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Успешно</span>
+          <strong id="successUsage">0</strong>
+          <small>Успешные запросы</small>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Ошибки</span>
+          <strong id="failedUsage">0</strong>
+          <small>Неудачные запросы</small>
+        </article>
+      </div>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>API-ключи</h2>
+            <p>Создавай и отключай ключи для своих приложений.</p>
+          </div>
+
+          <button id="createKeyButton" class="primary-button compact" type="button">
+            + Создать ключ
+          </button>
+        </div>
+
+        <div id="newKeyBox" class="new-key-box hidden">
+          <div class="new-key-heading">
+            <strong>Новый API-ключ</strong>
+            <span>Скопируй его сейчас — позже полный ключ не будет показан.</span>
+          </div>
+
+          <div class="key-copy-row">
+            <code id="newKeyValue"></code>
+            <button id="copyKeyButton" class="secondary-button" type="button">
+              Копировать
+            </button>
+          </div>
+        </div>
+
+        <div id="keysList" class="keys-list">
+          <div class="empty-state">Загрузка ключей...</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Подключение API</h2>
+            <p>Используй свой ключ для запросов к Galaxy Flash 1.2.</p>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-top">
+            <span>HTTP REQUEST</span>
+            <span class="code-language">JSON</span>
+          </div>
+          <pre><code>POST /api/chat
+Authorization: Bearer YOUR_GALAXY_API_KEY
+Content-Type: application/json
+
+{
+  "message": "Привет, Galaxy!"
+}</code></pre>
+        </div>
+
+        <p class="api-note">
+          Не публикуй API-ключи и не вставляй их в открытый клиентский код.
+          Храни секретные ключи на сервере своего приложения.
+        </p>
+      </section>
+
+      <footer class="dashboard-footer">
+        Galaxy Keys · Galaxy Flash 1.2
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
