@@ -1,33 +1,32 @@
 services:
   - type: web
     name: galaxy-ai-api
-    runtime: node
-    plan: free
-    buildCommand: npm install
-    startCommand: npm start
+    runtime: docker
+    plan: standard
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     envVars:
-      - key: NODE_VERSION
-        value: "20"
       - key: NODE_ENV
         value: production
-      - key: DATABASE_URL
+      - key: GALAXY_API_KEY
         sync: false
-      - key: SESSION_SECRET
-        generateValue: true
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: GEMINI_MODEL
-        value: gemini-2.5-flash
-      - key: OPENROUTER_API_KEY
-        sync: false
-      - key: OPENROUTER_MODEL
-        value: openai/gpt-oss-120b
-      - key: DEFAULT_PROVIDER
-        value: gemini
-      - key: AUTO_FALLBACK
-        value: "true"
-      - key: USER_DAILY_LIMIT
-        value: "100"
-      - key: USER_MINUTE_LIMIT
-        value: "20"
+      - key: OLLAMA_MODEL
+        value: qwen3:0.6b
+      - key: OLLAMA_BASE_URL
+        value: http://127.0.0.1:11434
+      - key: OLLAMA_HOST
+        value: 127.0.0.1:11434
+      - key: AI_TEMPERATURE
+        value: "0.7"
+      - key: AI_CONTEXT_SIZE
+        value: "4096"
+      - key: AI_MAX_TOKENS
+        value: "512"
+      - key: AI_TIMEOUT_MS
+        value: "180000"
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: RATE_LIMIT_WINDOW_MS
+        value: "60000"
+      - key: RATE_LIMIT_MAX
+        value: "30"
