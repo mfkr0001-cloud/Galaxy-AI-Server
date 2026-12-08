@@ -921,11 +921,9 @@ app.post(
       });
     }
 
-    const selected = String(
-      req.body?.provider ||
-      process.env.DEFAULT_PROVIDER ||
-      'gemini'
-    ).toLowerCase();
+    // One fixed provider for the entire Galaxy Keys account.
+    // The client cannot select a different engine per message.
+    const selected = String(process.env.DEFAULT_PROVIDER || 'gemini').toLowerCase();
 
     if (!['gemini', 'openrouter', 'groq'].includes(selected)) {
       return res.status(400).json({
@@ -943,7 +941,7 @@ app.post(
       openrouter: Boolean(process.env.OPENROUTER_API_KEY),
       groq: Boolean(process.env.GROQ_API_KEY)
     };
-    const providerOrder = [selected, ...['gemini', 'openrouter', 'groq'].filter(name => name !== selected)];
+    const providerOrder = [selected];
     const attempts = [];
 
     try {
@@ -958,7 +956,7 @@ app.post(
           lastError = providerFailure;
           attempts.push({ engine, status: Number(providerFailure.status) || 0 });
           console.error(`[Galaxy provider] ${engine} failed (${providerFailure.status || 'unknown'}): ${providerFailure.message}`);
-          if (process.env.AUTO_FALLBACK === 'false' || !retryable(providerFailure)) throw providerFailure;
+          throw providerFailure;
         }
       }
       if (!result) {
