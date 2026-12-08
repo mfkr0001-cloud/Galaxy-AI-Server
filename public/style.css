@@ -1,3 +1,4 @@
+
 :root {
   color-scheme: dark;
   --bg: #0d0a14;
@@ -103,6 +104,30 @@ button {
   border-radius: 50%;
   background: var(--green);
   box-shadow: 0 0 12px rgba(105,223,166,.55);
+}
+
+/* Header login button */
+
+.header-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 18px;
+  margin-left: 14px;
+  border: 1px solid #9c70f5;
+  border-radius: 9px;
+  background: linear-gradient(110deg, #a77af7, #8152df);
+  color: white;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 750;
+  transition: .18s ease;
+}
+
+.header-login:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
 }
 
 .page {
@@ -703,6 +728,16 @@ button {
   .topbar {
     height: 65px;
     padding: 0 5%;
+  }
+
+  .topbar-right {
+    gap: 6px;
+  }
+
+  .header-login {
+    min-height: 35px;
+    padding: 0 12px;
+    margin-left: 5px;
   }
 
   .page {
