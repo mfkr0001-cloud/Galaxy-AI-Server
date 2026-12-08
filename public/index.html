@@ -2,202 +2,221 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#11101a">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b1a">
+  <meta name="description" content="Galaxy Keys — управление аккаунтом и API-ключами Galaxy AI.">
   <title>Galaxy Keys</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <div class="glow glow-a"></div>
-  <div class="glow glow-b"></div>
+  <div class="background-glow"></div>
 
   <header class="topbar">
     <a class="brand" href="/">
-      <span class="brand-icon">✦</span>
-      <span>GALAXY <i>KEYS</i></span>
+      <span class="brand-icon">G</span>
+      <span>Galaxy <span class="brand-light">Keys</span></span>
     </a>
-    <span class="top-note">API access portal</span>
+
+    <div class="topbar-right">
+      <span class="status-dot"></span>
+      <span class="status-text">Galaxy AI</span>
+    </div>
   </header>
 
-  <main class="wrap">
-    <section id="auth-view" class="auth-layout">
+  <main class="page">
+    <section id="authView" class="auth-layout">
       <div class="intro">
-        <div class="eyebrow">
-          <span class="dot"></span>
-          YOUR AI. YOUR KEY.
-        </div>
-
-        <h1>Один ключ.<br><span>Вся Galaxy AI.</span></h1>
-
+        <div class="eyebrow">YOUR GALAXY ACCOUNT</div>
+        <h1>Твой доступ<br>к <span>Galaxy AI.</span></h1>
         <p>
-          Создай аккаунт и получи персональный API-ключ
-          для подключения к Galaxy AI.
+          Создавай API-ключи, управляй доступом и следи
+          за использованием Galaxy Flash 1.2.
         </p>
 
         <div class="feature-list">
-          <div><b>✦</b><span>Персональный API-ключ</span></div>
-          <div><b>◷</b><span>Статистика использования</span></div>
-          <div><b>⌁</b><span>Управление ключом в кабинете</span></div>
+          <div class="feature">
+            <span class="feature-icon">✦</span>
+            <div>
+              <strong>Galaxy Flash 1.2</strong>
+              <small>Единый AI-движок Galaxy</small>
+            </div>
+          </div>
+
+          <div class="feature">
+            <span class="feature-icon">⌘</span>
+            <div>
+              <strong>API Keys</strong>
+              <small>Управление личными ключами</small>
+            </div>
+          </div>
+
+          <div class="feature">
+            <span class="feature-icon">◈</span>
+            <div>
+              <strong>Usage</strong>
+              <small>Статистика запросов</small>
+            </div>
+          </div>
         </div>
       </div>
 
-      <section class="panel auth-panel">
-        <div class="tabs">
-          <button class="tab active" data-tab="login">Войти</button>
-          <button class="tab" data-tab="register">Регистрация</button>
+      <div class="auth-card">
+        <div class="auth-heading">
+          <div class="auth-logo">G</div>
+          <h2 id="authTitle">Добро пожаловать</h2>
+          <p id="authSubtitle">Войди в свой аккаунт Galaxy.</p>
         </div>
 
-        <form id="auth-form">
-          <h2 id="form-title">С возвращением</h2>
-          <p id="form-subtitle" class="muted">
-            Войди в свой аккаунт Galaxy.
-          </p>
-
-          <label>
-            Email
-            <input name="email" type="email" autocomplete="email"
-              placeholder="you@example.com" required maxlength="254">
-          </label>
-
-          <label>
-            Пароль
-            <input name="password" type="password"
-              autocomplete="current-password"
-              placeholder="Минимум 10 символов"
-              required minlength="10" maxlength="72">
-          </label>
-
-          <button class="primary" id="submit-auth" type="submit">
-            Войти <span>→</span>
+        <div class="auth-tabs">
+          <button id="loginTab" class="auth-tab active" type="button">
+            Вход
           </button>
+          <button id="registerTab" class="auth-tab" type="button">
+            Регистрация
+          </button>
+        </div>
 
-          <p id="auth-error" class="error" role="alert"></p>
+        <form id="authForm">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="name@example.com"
+            autocomplete="email"
+            required
+          >
+
+          <label for="password">Пароль</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="Минимум 8 символов"
+            autocomplete="current-password"
+            minlength="8"
+            required
+          >
+
+          <button id="authSubmit" class="primary-button" type="submit">
+            Войти
+          </button>
         </form>
 
-        <div class="auth-divider">
-          <span>ИЛИ</span>
+        <p id="authMessage" class="message" role="status"></p>
+
+        <div class="auth-footnote">
+          Один аккаунт — твои ключи и доступ к Galaxy AI.
         </div>
-
-        <a class="google-button" href="/auth/google">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.91c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.4 37.99 46.98 31.93 46.98 24.55z"/>
-            <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"/>
-            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.14 1.44-4.89 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 43.62 14.62 48 24 48z"/>
-          </svg>
-          <span>Войти через Google</span>
-          <span class="google-arrow">→</span>
-        </a>
-
-        <p class="fineprint">
-          Продолжая, ты соглашаешься использовать Galaxy AI
-          ответственно. Доступ ограничен квотами.
-        </p>
-      </section>
+      </div>
     </section>
 
-    <section id="dashboard-view" class="dashboard hidden">
-      <div class="dash-heading">
+    <section id="dashboardView" class="dashboard hidden">
+      <div class="dashboard-heading">
         <div>
-          <div class="eyebrow">
-            <span class="dot"></span>
-            PERSONAL DASHBOARD
-          </div>
-          <h1>Твой <span>Galaxy.</span></h1>
-          <p class="muted" id="account-email"></p>
+          <div class="eyebrow">GALAXY CONTROL CENTER</div>
+          <h1>Панель управления</h1>
+          <p>Управляй своим доступом к Galaxy AI.</p>
         </div>
-        <button class="ghost" id="logout">Выйти ↗</button>
+
+        <button id="logoutButton" class="secondary-button" type="button">
+          Выйти
+        </button>
       </div>
 
-      <div class="stats">
-        <article class="panel stat">
-          <span>Запросы за 24 часа</span>
-          <strong id="usage-day">—</strong>
-          <small id="daily-limit">из дневного лимита</small>
+      <div class="welcome-card">
+        <div>
+          <span class="welcome-label">ТВОЙ АККАУНТ</span>
+          <h2 id="accountEmail">—</h2>
+          <p>Аккаунт Galaxy Keys активен.</p>
+        </div>
+        <div class="welcome-symbol">G</div>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">Всего запросов</span>
+          <strong id="totalUsage">0</strong>
+          <small>За всё время</small>
         </article>
 
-        <article class="panel stat">
-          <span>Запросы за 30 дней</span>
-          <strong id="usage-month">—</strong>
-          <small>Всего обращений к API</small>
+        <article class="stat-card">
+          <span class="stat-label">Успешно</span>
+          <strong id="successUsage">0</strong>
+          <small>Успешные запросы</small>
         </article>
 
-        <article class="panel stat">
-          <span>Активный ключ</span>
-          <strong class="status"><i></i> Активен</strong>
-          <small>Можно перевыпустить</small>
+        <article class="stat-card">
+          <span class="stat-label">Ошибки</span>
+          <strong id="failedUsage">0</strong>
+          <small>Неудачные запросы</small>
         </article>
       </div>
 
-      <article class="panel key-panel">
-        <div class="key-head">
+      <section class="panel">
+        <div class="panel-heading">
           <div>
-            <div class="eyebrow">YOUR API KEY</div>
-            <h2>Ключ доступа</h2>
+            <h2>API-ключи</h2>
+            <p>Создавай и отключай ключи для своих приложений.</p>
           </div>
-          <span class="pill">PRIVATE</span>
-        </div>
 
-        <div class="key-display">
-          <code id="key-prefix">Galaxy_••••••••••••••AI</code>
-          <span>Полный ключ не хранится в открытом виде</span>
-        </div>
-
-        <div class="key-actions">
-          <button class="primary" id="rotate-key">
-            ↻ Перевыпустить ключ
+          <button id="createKeyButton" class="primary-button compact" type="button">
+            + Создать ключ
           </button>
         </div>
 
-        <p class="muted small">
-          При перевыпуске старый ключ сразу перестанет работать.
-          Новый ключ будет показан один раз.
+        <div id="newKeyBox" class="new-key-box hidden">
+          <div class="new-key-heading">
+            <strong>Новый API-ключ</strong>
+            <span>Скопируй его сейчас — позже полный ключ не будет показан.</span>
+          </div>
+
+          <div class="key-copy-row">
+            <code id="newKeyValue"></code>
+            <button id="copyKeyButton" class="secondary-button" type="button">
+              Копировать
+            </button>
+          </div>
+        </div>
+
+        <div id="keysList" class="keys-list">
+          <div class="empty-state">Загрузка ключей...</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Подключение API</h2>
+            <p>Используй свой ключ для запросов к Galaxy Flash 1.2.</p>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-top">
+            <span>HTTP REQUEST</span>
+            <span class="code-language">JSON</span>
+          </div>
+          <pre><code>POST /api/chat
+Authorization: Bearer YOUR_GALAXY_API_KEY
+Content-Type: application/json
+
+{
+  "message": "Привет, Galaxy!"
+}</code></pre>
+        </div>
+
+        <p class="api-note">
+          Не публикуй API-ключи и не вставляй их в открытый клиентский код.
+          Храни секретные ключи на сервере своего приложения.
         </p>
-      </article>
+      </section>
 
-      <article class="panel info-panel">
-        <div>
-          <h3>Лимиты аккаунта</h3>
-          <p class="muted">
-            Стандартные ограничения для защиты общего AI-сервера.
-          </p>
-        </div>
-
-        <div class="limits">
-          <div>
-            <b id="limit-day">100</b>
-            <span>запросов в сутки</span>
-          </div>
-          <div>
-            <b id="limit-minute">20</b>
-            <span>запросов в минуту</span>
-          </div>
-        </div>
-      </article>
+      <footer class="dashboard-footer">
+        Galaxy Keys · Galaxy Flash 1.2
+      </footer>
     </section>
   </main>
-
-  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="panel modal-card">
-      <div class="eyebrow">SAVE YOUR KEY</div>
-      <h2>Твой новый API-ключ</h2>
-      <p class="muted">
-        Скопируй и сохрани его сейчас.
-        После закрытия полный ключ больше нельзя будет посмотреть.
-      </p>
-
-      <div class="new-key">
-        <code id="new-key-value"></code>
-        <button id="copy-key" class="copy">Копировать</button>
-      </div>
-
-      <button id="close-modal" class="primary">
-        Я сохранил ключ
-      </button>
-    </div>
-  </div>
-
-  <div id="toast" class="toast" role="status"></div>
 </body>
 </html>
