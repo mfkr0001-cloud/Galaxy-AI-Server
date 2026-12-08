@@ -84,8 +84,10 @@ async function authenticateRequest(req) {
 
   if (!key) return null;
 
-  if (process.env.GALAXY_API_KEY &&
-      safeEqual(key, process.env.GALAXY_API_KEY)) {
+  if (
+    process.env.GALAXY_API_KEY &&
+    safeEqual(key, process.env.GALAXY_API_KEY)
+  ) {
     return {
       type: "master",
       userId: null,
@@ -136,8 +138,13 @@ function limit(req, res, next) {
   const key = getProvidedApiKey(req) || req.ip;
   const now = Date.now();
 
-  const windowMs = Number(process.env.RATE_LIMIT_WINDOW_MS || 60000);
-  const max = Number(process.env.RATE_LIMIT_MAX || 30);
+  const windowMs = Number(
+    process.env.RATE_LIMIT_WINDOW_MS || 60000
+  );
+
+  const max = Number(
+    process.env.RATE_LIMIT_MAX || 30
+  );
 
   let bucket = buckets.get(key);
 
@@ -400,6 +407,7 @@ app.post("/api/chat", limit, async (req, res, next) => {
       );
 
       usage.success++;
+
       usage.byEngine[result.engine] =
         (usage.byEngine[result.engine] || 0) + 1;
 
