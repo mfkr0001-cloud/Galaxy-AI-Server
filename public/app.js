@@ -1,232 +1,316 @@
-const $ = s => document.querySelector(s);
+const $ = id => document.getElementById(id);
 
-let mode = 'login';
-let toastTimer;
+const state = {
+  token: localStorage.getItem("galaxy.keys.token") || "",
+  mode: "login",
+  newKey: ""
+};
 
-function toast(message) {
-  const el = $('#toast');
-  el.textContent = message;
-  el.classList.add('show');
+async function api(path, options = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...(options.headers || {})
+  };
 
-  clearTimeout(toastTimer);
+  if (state.token) {
+    headers.Authorization = `Bearer ${state.token}`;
+  }
 
-  toastTimer = setTimeout(
-    () => el.classList.remove('show'),
-    2600
-  );
-}
-
-async function api(url, options = {}) {
-  const response = await fetch(url, {
-    credentials: 'same-origin',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {})
-    },
-    ...options
+  const response = await fetch(path, {
+    ...options,
+    headers
   });
 
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(
-      data.message || data.error || `Request failed (${response.status})`
+    const error = new Error(
+      data.message || data.error || `HTTP ${response.status}`
     );
+
+    error.status = response.status;
+    throw error;
   }
 
   return data;
 }
 
-function showKey(key) {
-  if (!key) return;
-
-  $('#new-key-value').textContent = key;
-  $('#modal').classList.remove('hidden');
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 }
 
-function setMode(next) {
-  mode = next;
+function showMessage(message, type = "error") {
+  const element = $("authMessage");
 
-  document.querySelectorAll('.tab').forEach(button => {
-    button.classList.toggle(
-      'active',
-      button.dataset.tab === next
+  element.textContent = message;
+  element.className = `message ${type}`;
+}
+
+function setAuthMode(mode) {
+  state.mode = mode;
+
+  const isLogin = mode === "login";
+
+  $("loginTab").classList.toggle("active", isLogin);
+  $("registerTab").classList.toggle("active", !isLogin);
+
+  $("authTitle").textContent = isLogin
+    ? "Добро пожаловать"
+    : "Создать аккаунт";
+
+  $("authSubtitle").textContent = isLogin
+    ? "Войди в свой аккаунт Galaxy."
+    : "Зарегистрируй свой Galaxy Account.";
+
+  $("authSubmit").textContent = isLogin
+    ? "Войти"
+    : "Создать аккаунт";
+
+  $("password").autocomplete = isLogin
+    ? "current-password"
+    : "new-password";
+
+  showMessage("");
+}
+
+function showAuth() {
+  $("authView").classList.remove("hidden");
+  $("dashboardView").classList.add("hidden");
+}
+
+function showDashboard() {
+  $("authView").classList.add("hidden");
+  $("dashboardView").classList.remove("hidden");
+}
+
+function logout() {
+  state.token = "";
+  state.newKey = "";
+
+  localStorage.removeItem("galaxy.keys.token");
+
+  showAuth();
+  setAuthMode("login");
+}
+
+async function handleAuth(event) {
+  event.preventDefault();
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const isLogin = state.mode === "login";
+
+  $("authSubmit").disabled = true;
+  $("authSubmit").textContent = "Подожди...";
+
+  try {
+    const result = await api(
+      isLogin
+        ? "/api/account/login"
+        : "/api/account/register",
+      {
+        method: "POST",
+        body: JSON.stringify({ email, password })
+      }
     );
-  });
 
-  $('#form-title').textContent =
-    next === 'login'
-      ? 'С возвращением'
-      : 'Создать аккаунт';
+    state.token = result.token;
 
-  $('#form-subtitle').textContent =
-    next === 'login'
-      ? 'Войди в свой аккаунт Galaxy.'
-      : 'После регистрации ты получишь личный API-ключ.';
+    localStorage.setItem(
+      "galaxy.keys.token",
+      state.token
+    );
 
-  $('#submit-auth').innerHTML =
-    next === 'login'
-      ? 'Войти <span>→</span>'
-      : 'Создать аккаунт <span>→</span>';
+    $("password").value = "";
 
-  $('#auth-form [name="password"]').autocomplete =
-    next === 'login'
-      ? 'current-password'
-      : 'new-password';
-
-  $('#auth-error').textContent = '';
+    await loadDashboard();
+  } catch (error) {
+    showMessage(error.message);
+  } finally {
+    $("authSubmit").disabled = false;
+    $("authSubmit").textContent =
+      state.mode === "login" ? "Войти" : "Создать аккаунт";
+  }
 }
 
 async function loadDashboard() {
-  const data = await api('/api/account');
-
-  $('#account-email').textContent = data.user.email;
-
-  $('#key-prefix').textContent = data.key
-    ? `${data.key.key_prefix}••••••••AI`
-    : 'Ключ не создан';
-
-  $('#usage-day').textContent = data.usage.day;
-  $('#usage-month').textContent = data.usage.month;
-
-  $('#daily-limit').textContent =
-    `из ${data.limits.daily} запросов в сутки`;
-
-  $('#limit-day').textContent = data.limits.daily;
-  $('#limit-minute').textContent = data.limits.perMinute;
-
-  $('#auth-view').classList.add('hidden');
-  $('#dashboard-view').classList.remove('hidden');
-}
-
-async function checkGoogleKey() {
   try {
-    const data = await api('/api/auth/consume-google-key', { method: 'POST' });
+    const result = await api("/api/account/me");
 
-    if (data.apiKey) {
-      showKey(data.apiKey);
-    }
+    $("accountEmail").textContent = result.user.email;
+
+    showDashboard();
+
+    await Promise.all([
+      loadKeys(),
+      loadUsage()
+    ]);
   } catch (error) {
-    console.error('[Galaxy Google key]', error);
-  }
-}
-
-async function checkSession() {
-  try {
-    await loadDashboard();
-    await checkGoogleKey();
-  } catch {
-    $('#auth-view').classList.remove('hidden');
-    $('#dashboard-view').classList.add('hidden');
-  }
-}
-
-document.querySelectorAll('.tab').forEach(button => {
-  button.addEventListener('click', () => {
-    setMode(button.dataset.tab);
-  });
-});
-
-$('#auth-form').addEventListener('submit', async event => {
-  event.preventDefault();
-
-  const button = $('#submit-auth');
-  const form = new FormData(event.currentTarget);
-
-  button.disabled = true;
-  $('#auth-error').textContent = '';
-
-  try {
-    const endpoint = mode === 'login'
-      ? '/api/auth/login'
-      : '/api/auth/register';
-
-    const data = await api(endpoint, {
-      method: 'POST',
-      body: JSON.stringify({
-        email: form.get('email'),
-        password: form.get('password')
-      })
-    });
-
-    if (data.apiKey) {
-      showKey(data.apiKey);
+    if (error.status === 401) {
+      logout();
+      return;
     }
 
-    await loadDashboard();
-    event.currentTarget.reset();
-  } catch (error) {
-    $('#auth-error').textContent = error.message;
-  } finally {
-    button.disabled = false;
+    showAuth();
+    showMessage(error.message);
   }
-});
+}
 
-$('#logout').addEventListener('click', async () => {
+async function loadKeys() {
+  const container = $("keysList");
+
   try {
-    await api('/api/auth/logout', {
-      method: 'POST',
-      body: '{}'
-    });
-  } finally {
-    $('#dashboard-view').classList.add('hidden');
-    $('#auth-view').classList.remove('hidden');
-    setMode('login');
-  }
-});
+    const result = await api("/api/account/keys");
+    const keys = result.keys || [];
 
-$('#rotate-key').addEventListener('click', async () => {
-  if (!confirm(
-    'Перевыпустить ключ? Старый ключ сразу перестанет работать.'
-  )) {
+    if (!keys.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          Пока нет API-ключей. Создай первый ключ.
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = keys.map(key => {
+      const created = new Date(key.createdAt).toLocaleDateString("ru-RU");
+
+      return `
+        <div class="key-row">
+          <div class="key-main">
+            <div class="key-icon">⌘</div>
+            <div class="key-info">
+              <strong>Galaxy API key #${escapeHTML(key.id)}</strong>
+              <span>${escapeHTML(key.prefix)}••••••••</span>
+              <small>Создан: ${escapeHTML(created)}</small>
+            </div>
+          </div>
+
+          <div class="key-actions">
+            <span class="key-status ${key.revoked ? "revoked" : "active"}">
+              ${key.revoked ? "Отключён" : "Активен"}
+            </span>
+
+            ${
+              key.revoked
+                ? ""
+                : `<button
+                    class="revoke-button"
+                    type="button"
+                    data-revoke="${escapeHTML(key.id)}"
+                  >Отключить</button>`
+            }
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    container.querySelectorAll("[data-revoke]").forEach(button => {
+      button.addEventListener("click", () => {
+        revokeKey(button.dataset.revoke);
+      });
+    });
+  } catch (error) {
+    container.innerHTML = `
+      <div class="empty-state error-text">
+        ${escapeHTML(error.message)}
+      </div>
+    `;
+  }
+}
+
+async function createKey() {
+  const name = "Galaxy API key";
+
+  $("createKeyButton").disabled = true;
+
+  try {
+    const result = await api("/api/account/keys", {
+      method: "POST",
+      body: JSON.stringify({ name })
+    });
+
+    state.newKey = result.key.key;
+
+    $("newKeyValue").textContent = state.newKey;
+    $("newKeyBox").classList.remove("hidden");
+
+    await loadKeys();
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    $("createKeyButton").disabled = false;
+  }
+}
+
+async function revokeKey(id) {
+  if (!confirm("Отключить этот API-ключ? Приложения, использующие его, потеряют доступ.")) {
     return;
   }
 
-  const button = $('#rotate-key');
-  button.disabled = true;
-
   try {
-    const data = await api('/api/keys/rotate', {
-      method: 'POST',
-      body: '{}'
+    await api(`/api/account/keys/${encodeURIComponent(id)}`, {
+      method: "DELETE"
     });
 
-    showKey(data.apiKey);
-    await loadDashboard();
+    await loadKeys();
   } catch (error) {
-    toast(error.message);
-  } finally {
-    button.disabled = false;
+    alert(error.message);
   }
-});
-
-$('#copy-key').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(
-      $('#new-key-value').textContent
-    );
-
-    toast('Ключ скопирован');
-  } catch {
-    toast('Не удалось скопировать — выдели ключ вручную');
-  }
-});
-
-$('#close-modal').addEventListener('click', () => {
-  $('#modal').classList.add('hidden');
-});
-
-// Handle Google OAuth cancellation.
-const params = new URLSearchParams(location.search);
-
-if (params.get('google') === 'cancelled') {
-  toast('Вход через Google отменён');
-
-  history.replaceState(
-    {},
-    '',
-    location.pathname
-  );
 }
 
-checkSession();
+async function loadUsage() {
+  try {
+    const result = await api("/api/account/usage");
+    const usage = result.usage || {};
+
+    $("totalUsage").textContent = usage.total ?? 0;
+    $("successUsage").textContent = usage.successful ?? 0;
+    $("failedUsage").textContent = usage.failed ?? 0;
+  } catch {
+    $("totalUsage").textContent = "—";
+    $("successUsage").textContent = "—";
+    $("failedUsage").textContent = "—";
+  }
+}
+
+async function copyNewKey() {
+  if (!state.newKey) return;
+
+  try {
+    await navigator.clipboard.writeText(state.newKey);
+
+    $("copyKeyButton").textContent = "Скопировано";
+
+    setTimeout(() => {
+      $("copyKeyButton").textContent = "Копировать";
+    }, 1800);
+  } catch {
+    alert("Не удалось скопировать ключ. Выдели его и скопируй вручную.");
+  }
+}
+
+$("loginTab").addEventListener("click", () => {
+  setAuthMode("login");
+});
+
+$("registerTab").addEventListener("click", () => {
+  setAuthMode("register");
+});
+
+$("authForm").addEventListener("submit", handleAuth);
+$("logoutButton").addEventListener("click", logout);
+$("createKeyButton").addEventListener("click", createKey);
+$("copyKeyButton").addEventListener("click", copyNewKey);
+
+if (state.token) {
+  loadDashboard();
+} else {
+  showAuth();
+}
