@@ -250,7 +250,9 @@ async function createKey() {
 }
 
 async function revokeKey(id) {
-  if (!confirm("Отключить этот API-ключ? Приложения, использующие его, потеряют доступ.")) {
+  if (!confirm(
+    "Отключить этот API-ключ? Приложения, использующие его, потеряют доступ."
+  )) {
     return;
   }
 
